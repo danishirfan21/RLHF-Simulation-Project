@@ -64,13 +64,33 @@ def verify_setup():
     # Check CUDA availability
     try:
         import torch
-        print(f"\nCUDA available: {torch.cuda.is_available()}")
+        print("\n" + "-"*70)
+        print("Verifying PyTorch and CUDA...\n")
+        print(f"  - PyTorch version: {torch.__version__}")
+
         if torch.cuda.is_available():
-            print(f"CUDA device: {torch.cuda.get_device_name(0)}")
+            print("  - CUDA available: \033[92mYes\033[0m")
+            device_count = torch.cuda.device_count()
+            print(f"  - Found {device_count} CUDA device(s)")
+            current_device = torch.cuda.current_device()
+            print(f"  - Current CUDA device: {current_device}")
+            device_name = torch.cuda.get_device_name(current_device)
+            print(f"  - Device name: {device_name}")
+            try:
+                tensor = torch.tensor([1.0, 2.0]).cuda()
+                print("  - Basic CUDA operation test: \033[92mSuccess\033[0m")
+            except Exception as e:
+                print(f"  - Basic CUDA operation test: \033[91mFailed\033[0m")
+                print(f"    Error: {e}")
+                all_passed = False
         else:
-            print("Running on CPU (training will be slower)")
-    except:
-        pass
+            print("  - CUDA available: \033[91mNo\033[0m")
+            print("\n\033[93mWARNING: No GPU detected or CUDA is not correctly installed.\033[0m")
+            print("The training will run on CPU, which will be significantly slower.")
+    except ImportError:
+        # This is handled by the main dependency check, but as a fallback
+        print("\n- PyTorch not found. Cannot check for CUDA.")
+        all_passed = False
 
     # Verify project files
     print("\n" + "-"*70)

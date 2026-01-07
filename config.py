@@ -2,6 +2,7 @@
 Configuration file for RLHF Simulation Project
 """
 import os
+import torch
 from dataclasses import dataclass
 from typing import Optional
 
@@ -13,7 +14,7 @@ class ModelConfig:
     max_length: int = 128
     temperature: float = 0.7
     top_p: float = 0.9
-    device: str = "cuda" if os.environ.get("CUDA_VISIBLE_DEVICES") else "cpu"
+    device: str = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 @dataclass
