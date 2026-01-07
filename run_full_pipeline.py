@@ -12,6 +12,7 @@ Use this for a complete end-to-end run.
 import os
 import sys
 import argparse
+import subprocess
 from datetime import datetime
 
 from config import ProjectPaths, DataConfig, RewardModelConfig, PPOConfig
@@ -29,16 +30,45 @@ def run_step(step_name, script_name, description):
     print_banner(f"STEP: {step_name}")
     print(f"Description: {description}\n")
 
-    print(f"Running: python {script_name}\n")
+    command = [sys.executable, script_name]
+    print(f"Running: {' '.join(command)}\n")
 
-    ret = os.system(f"python {script_name}")
+    result = subprocess.run(command, capture_output=True, text=True)
 
-    if ret != 0:
+    if result.returncode != 0:
         print(f"\n✗ Error in {step_name}!")
-        print(f"Command 'python {script_name}' failed with exit code {ret}")
+        print(f"Command 'f{' '.join(command)}' failed with exit code {result.returncode}")
+        print("\n--- STDOUT ---")
+        print(result.stdout)
+        print("\n--- STDERR ---")
+        print(result.stderr)
+        print("----------------")
         sys.exit(1)
 
     print(f"\n✓ {step_name} completed successfully!\n")
+
+
+def run_verification():
+    """Run the setup verification step."""
+    print_banner("STEP: 0. Environment Verification")
+    print("Description: Verifying environment setup...\n")
+
+    command = [sys.executable, "verify_setup.py"]
+    print(f"Running: {' '.join(command)}\n")
+
+    result = subprocess.run(command, capture_output=True, text=True)
+
+    if result.returncode != 0:
+        print("\n✗ Environment verification failed!")
+        print(f"Command 'f{' '.join(command)}' failed with exit code {result.returncode}")
+        print("\n--- STDOUT ---")
+        print(result.stdout)
+        print("\n--- STDERR ---")
+        print(result.stderr)
+        print("----------------")
+        sys.exit(1)
+
+    print("\n✓ Environment verification completed successfully!\n")
 
 
 def main():
@@ -69,6 +99,10 @@ def main():
     start_time = datetime.now()
 
     print_banner("RLHF FULL PIPELINE")
+
+    # Step 0: Verification
+    run_verification()
+
     print("This will run the complete RLHF training pipeline:")
     print("  1. Generate preference dataset")
     print("  2. Train reward model")
